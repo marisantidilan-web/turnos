@@ -1,0 +1,17 @@
+{
+  "name": "turnos-app",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "test": "node --test tests/turn-queue.test.mjs"
+  },
+  "dependencies": {
+    "next": "16.5.0",
+    "react": "19.2.8",
+    "react-dom": "19.2.8"
+  }
+}
