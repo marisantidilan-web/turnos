@@ -57,7 +57,11 @@ aplicación en HTTPS y permite el acceso a la ubicación.
 
 En Android, abre el sitio HTTPS en Chrome y usa **Instalar aplicación** o
 **Añadir a pantalla de inicio** para instalar Fiscall como app. El paquete incluye
-el manifiesto y los iconos necesarios para ofrecer esa instalación.
+el manifiesto estático en `/manifest.webmanifest`, los iconos y un service worker
+con página alternativa sin conexión. Después de subirlo a GitHub y completar el
+despliegue, comprueba que la URL
+`https://tu-dominio/manifest.webmanifest` muestre un JSON con `"name": "Fiscall"`
+y que `https://tu-dominio/sw.js` responda con el código del service worker.
 
 Para obtener un archivo `.apk`, publica primero la app en una URL HTTPS y
 empaquétala desde <https://www.pwabuilder.com/> usando esa URL. La instalación
