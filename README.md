@@ -14,8 +14,10 @@ depende de `pedidos-app` ni de Firebase. La página está disponible en `/` y
    activar la pausa sin perder la posición del turno.
 4. Ejecuta `supabase/migrations/202612050001_location_and_group_passwords.sql`
    para habilitar claves de grupo y la nueva validación de ubicación.
-5. En **Authentication → Sign In / Providers**, habilita **Anonymous Sign-Ins**.
-6. Copia la **Project URL** y la **Publishable key** (o la `anon` key anterior)
+5. Ejecuta `supabase/migrations/202612060001_turn_queue_geofence_distances.sql`
+   para permitir marcar/reanudar hasta 50 m y retirar turnos activos al superar 30 m.
+6. En **Authentication → Sign In / Providers**, habilita **Anonymous Sign-Ins**.
+7. Copia la **Project URL** y la **Publishable key** (o la `anon` key anterior)
    desde **Project Settings → API Keys**.
 
 Las migraciones crean las tablas `turn_groups` y `turn_queue`, activan Row Level
@@ -73,8 +75,8 @@ proyecto Vercel actual para que esa ruta llegue a este proyecto independiente.
 ## Datos y ubicación
 
 Cada administrador crea un grupo con un nombre único, y su ubicación GPS actual
-fija el centro de un radio de 20 metros. Las demás personas buscan el grupo por
-nombre y marcan sus turnos solo dentro de ese radio. El administrador puede
+fija el centro. Las personas pueden marcar o reanudar hasta 50 metros del centro;
+al superar 30 metros, el turno activo se quita automáticamente. El administrador puede
 eliminar su grupo; al hacerlo, se eliminan también todos los turnos de ese grupo.
 Los grupos y sus filas están separados entre sí. Al crear un grupo se puede
 definir una clave opcional de 6 a 72 caracteres. Si se marca «Recordar la clave»,
@@ -89,14 +91,15 @@ ni contraseña. Si se borran los datos del navegador o se cambia de teléfono, s
 pierde esa identidad anónima y ya no se podrá administrar el grupo creado desde
 ese dispositivo. La persona puede pausar el turno antes de salir: la fila conserva
 su posición original, no se elimina al alejarse y solo se puede reanudar después
-de volver dentro de los 20 metros. Al pulsar «Salir definitivamente de la fila»,
+de volver dentro de los 50 metros. Al pulsar «Salir definitivamente de la fila»,
 se elimina el turno. Para que el GPS pueda detectar la salida, hay que mantener
 la página abierta y permitir la ubicación.
 
 Para marcar o reanudar, la app solicita ubicación de alta precisión y reúne
-lecturas durante unos segundos para usar la mejor disponible. La validación usa
-la coordenada estimada dentro del radio, sin sumar el margen de incertidumbre
-del GPS, que antes podía rechazar teléfonos que estaban juntos. La precisión
+lecturas durante hasta 20 segundos para usar la mejor disponible. La validación usa
+la coordenada estimada dentro de 50 metros, sin sumar el margen de incertidumbre
+del GPS, que antes podía rechazar teléfonos que estaban juntos. El turno sale en
+cuanto la ubicación estimada supera 30 metros. La precisión
 reportada se muestra como orientación: Google Maps no puede aumentar la
 precisión del sensor del teléfono; activa «Ubicación precisa» en los permisos
 del navegador y del sistema, y espera al aire libre si la señal es débil.
